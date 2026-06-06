@@ -1,0 +1,9 @@
+[project]
+name = "blog-app"
+version = "0.1.0"
+description = "A simple Flask blog with SQLite-backed user authentication."
+requires-python = ">=3.9"
+dependencies = [
+    "flask>=3.1.0",
+    "flask-swagger-ui>=4.11.1",
+]

@@ -1,68 +1,59 @@
-# Project Overview
-This project is a Flask-based web application that serves as both the backend and the file server. It includes basic authentication pages (signup and login) and a home page with a section for displaying news articles fetched from the backend.
+# blog-app
 
-### Project Structure
+A small **Flask** web app with SQLite-backed user authentication. It serves a few
+server-rendered pages (signup, login, home) **and** a JSON API (users, news, JSON login),
+documented with **Swagger UI**. Managed with **uv**.
+
+## Features
+
+- Sign up / log in with **hashed passwords** (`werkzeug` pbkdf2:sha256) and parametrized SQL
+- Server-rendered pages: `/` (signup), `/login`, `/home`
+- JSON API: `GET /users`, `GET /news`, `POST /login` (JSON)
+- Interactive API docs (Swagger UI) at **`/api-docs`**
+
+## Tech stack
+
+Python · Flask (application-factory + blueprints) · SQLite · flask-swagger-ui · **uv**
+
+## Project structure
+
 ```
-.
-├── app.py
-├── requirements.txt
-├── setup.sh
-├── static
-│   ├── home.css
-│   ├── login.css
-│   └── signup.css
-└── templates
-    ├── home.html
-    ├── login.html
-    └── signup.html
-```
-
-
-+ app.py: The main Flask application file that serves the templates and API endpoints.
-+ requirements.txt: Contains the list of Python dependencies required for the project.
-+ setup.sh: A shell script to set up and manage the project environment.
-+ static/: Contains the CSS files for styling the HTML templates.
-+ templates/: Contains the HTML templates for the project (home, login, and signup pages).
-
-### How to Use the Project
-
-#### Step 1: Setup Environment
-
-+ To set up the project environment, run the following command:
-```bash
-    source setup.sh
-```
-
-+ This script will:
-    + Initialize a virtual environment.
-    + Install required dependencies from requirements.txt.
-    + Activate the virtual environment.
-
-#### Step 2: Running the Project
-
-+ To start the project, ensure the virtual environment is active and then start the Flask application run the following command:
-
-```bash
-    run
-```
-+ After starting the project, navigate to http://127.0.0.1:5000 in your web browser to access the application.
-#### Step 3: Exiting the Environment
-
-+ To clean up and deactivate the virtual environment, use the following command:
-
-```bash
-    clean && out
+blog-app/
+├── pyproject.toml          # uv project + dependencies
+├── wsgi.py                 # entry point (create_app)
+└── app/
+    ├── __init__.py         # create_app() factory, registers blueprints + Swagger
+    ├── config.py           # config (SECRET_KEY, DATABASE) via env
+    ├── db.py               # request-scoped SQLite connection + init
+    ├── data.py             # static news data
+    ├── openapi.py          # OpenAPI spec (served at /apispec.json)
+    ├── routes/
+    │   ├── pages.py        # HTML pages + form/JSON auth (blueprint)
+    │   └── api.py          # JSON API endpoints (blueprint)
+    ├── templates/          # signup / login / home
+    └── static/             # CSS
 ```
 
-### Additional Setup Script Commands
+## Getting started (uv)
 
-+ `install package_name` : Install additional Python packages and update requirements.txt.
-+ `run` : Start the Flask application (shortcut for running the app).
-+ `freeze` : Update requirements.txt with the current environment dependencies.
-+ `clean` : Remove temporary files, the virtual environment, and database files.
+```sh
+uv sync                       # create the env from pyproject.toml / uv.lock
+uv run python wsgi.py         # http://localhost:5000  (override with PORT=5001)
+```
 
-### Features
+> On macOS, port 5000 is often taken by AirPlay — run with `PORT=5001 uv run python wsgi.py`.
 
-+ Signup Page: Allows users to create an account.
-+ Login Page: Allows users to log into their account.
-+ Home Page: Displays a list of news articles fetched from the /news API endpoint.
+Open **http://localhost:5000/api-docs** for the interactive API docs.
+
+## Endpoints
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/` | Signup page |
+| GET | `/login` | Login page |
+| GET | `/home` | Home page (news feed) |
+| POST | `/signup` | Create account (form) |
+| POST | `/login` | Log in (form **or** JSON → returns user / 401) |
+| GET | `/users` | List users (JSON) |
+| GET | `/news` | List news articles (JSON) |
+| GET | `/api-docs` | Swagger UI |
